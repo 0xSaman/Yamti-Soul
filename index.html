@@ -19,14 +19,15 @@ body{margin:0;background:#FBF7EF}
 a{color:#7A5B22}a:hover{color:#2E2638}
 .wrap{max-width:1200px;margin:0 auto;padding:0 clamp(20px,5vw,64px);box-sizing:border-box}
 </style>
+<link rel="stylesheet" href="motion.css">
 <style>html{scroll-behavior:smooth}@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}</style>
 </head>
 <body>
 <div style="font-family: Jost, system-ui, sans-serif; color: #4A4256; background: #FBF7EF; font-weight: 300; font-size: 17px; line-height: 1.65">
 
-<header style="border-bottom: 1px solid #E6DCC8">
+<header class="site-header" style="border-bottom: 1px solid #E6DCC8">
 <div class="wrap" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding-top: 20px; padding-bottom: 20px">
-<a href="#topo" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #2E2638">
+<a href="#topo" class="logo" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #2E2638">
 <svg width="40" height="40" viewBox="0 0 100 100" fill="none" stroke="#B08A4A" stroke-width="2" aria-hidden="true"><circle cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="16"/><circle cx="50" cy="34" r="16"/><circle cx="50" cy="66" r="16"/><circle cx="36.1" cy="42" r="16"/><circle cx="63.9" cy="42" r="16"/><circle cx="36.1" cy="58" r="16"/><circle cx="63.9" cy="58" r="16"/></svg>
 <span style="font-family: Cinzel, serif; font-size: 20px; letter-spacing: 0.18em">YAMTI SOUL</span>
 </a>
@@ -39,20 +40,25 @@ a{color:#7A5B22}a:hover{color:#2E2638}
 </div>
 </header>
 
-<section id="topo" style="position: relative; overflow: hidden">
-<div class="wrap" style="display: flex; flex-wrap: wrap; align-items: center; gap: 56px; padding-top: 88px; padding-bottom: 96px">
+<section id="topo" class="hero" style="position: relative; overflow: hidden">
+<div class="orb orb-a" aria-hidden="true"></div><div class="orb orb-b" aria-hidden="true"></div><div class="orb orb-c" aria-hidden="true"></div>
+<canvas class="sparkles" aria-hidden="true"></canvas>
+<div class="pointer-light" aria-hidden="true"></div>
+<div class="wrap" style="position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 56px; padding-top: 88px; padding-bottom: 96px">
 <div style="flex: 1 1 460px; min-width: 0">
 <p style="margin: 0 0 20px; font-family: Cinzel, serif; font-size: 14px; letter-spacing: 0.24em; color: #7A5B22">SOUND HEALING · FLORIANÓPOLIS</p>
-<h1 style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 400; font-size: clamp(48px, 6vw, 84px); line-height: 1.02; color: #2E2638">A voz, o violão e o cristal a serviço da sua <em style="color: #7A5B22">harmonia</em></h1>
+<h1 style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 400; font-size: clamp(48px, 6vw, 84px); line-height: 1.02; color: #2E2638">A voz, o violão e o cristal a serviço da sua <em class="shimmer" style="color: #7A5B22">harmonia</em></h1>
 <p style="margin: 28px 0 0; max-width: 520px; font-size: 19px">Sou Nicolle Yamtiravi, musicista e sound healer. Conduzo vivências de som com voz, violão e tigelas de cristal de quartzo, para o corpo desacelerar e a mente voltar para casa.</p>
 <div style="display: flex; flex-wrap: wrap; gap: 14px; margin-top: 40px">
-<a href="#contato" style="display: inline-flex; align-items: center; min-height: 52px; padding: 0 30px; background: #2E2638; color: #FBF7EF; text-decoration: none; border-radius: 999px; font-size: 16px; letter-spacing: 0.04em">Agendar uma sessão</a>
-<a href="https://open.spotify.com/album/67yxIT8ethujyka0xL2EHJ" style="display: inline-flex; align-items: center; min-height: 52px; padding: 0 30px; border: 1px solid #B08A4A; color: #2E2638; text-decoration: none; border-radius: 999px; font-size: 16px">Ouvir “Till the Sun”</a>
+<a href="#contato" class="btn btn-glow" style="display: inline-flex; align-items: center; min-height: 52px; padding: 0 30px; background: #2E2638; color: #FBF7EF; text-decoration: none; border-radius: 999px; font-size: 16px; letter-spacing: 0.04em">Agendar uma sessão</a>
+<a href="https://open.spotify.com/album/67yxIT8ethujyka0xL2EHJ" class="btn" style="display: inline-flex; align-items: center; min-height: 52px; padding: 0 30px; border: 1px solid #B08A4A; color: #2E2638; text-decoration: none; border-radius: 999px; font-size: 16px">Ouvir “Till the Sun”</a>
 </div>
 </div>
-<div style="flex: 1 1 380px; min-width: 0; position: relative; display: flex; justify-content: center">
-<svg viewBox="0 0 100 100" fill="none" stroke="#D9C49A" stroke-width="0.4" aria-hidden="true" style="position: absolute; width: 118%; top: -9%; left: -9%"><circle cx="50" cy="50" r="49"/><circle cx="50" cy="50" r="45"/><circle cx="50" cy="50" r="15"/><circle cx="50" cy="35" r="15"/><circle cx="50" cy="65" r="15"/><circle cx="37" cy="42.5" r="15"/><circle cx="63" cy="42.5" r="15"/><circle cx="37" cy="57.5" r="15"/><circle cx="63" cy="57.5" r="15"/><circle cx="50" cy="20" r="15"/><circle cx="50" cy="80" r="15"/><circle cx="24" cy="35" r="15"/><circle cx="76" cy="35" r="15"/><circle cx="24" cy="65" r="15"/><circle cx="76" cy="65" r="15"/></svg>
-<img src="assets/yamti-hero.jpg" alt="Nicolle Yamtiravi segurando uma tigela de cristal de quartzo junto ao ouvido" width="864" height="1080" fetchpriority="high" style="position: relative; display: block; width: 100%; max-width: 420px; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 210px 210px 24px 24px; background: #E8DFF0">
+<div class="hero-art" style="flex: 1 1 380px; min-width: 0; position: relative; display: flex; justify-content: center">
+<div class="ripples" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+<svg class="mandala-spin" viewBox="0 0 100 100" fill="none" stroke="#D9C49A" stroke-width="0.4" aria-hidden="true" style="position: absolute; width: 118%; top: -9%; left: -9%"><circle cx="50" cy="50" r="49"/><circle cx="50" cy="50" r="45"/><circle cx="50" cy="50" r="15"/><circle cx="50" cy="35" r="15"/><circle cx="50" cy="65" r="15"/><circle cx="37" cy="42.5" r="15"/><circle cx="63" cy="42.5" r="15"/><circle cx="37" cy="57.5" r="15"/><circle cx="63" cy="57.5" r="15"/><circle cx="50" cy="20" r="15"/><circle cx="50" cy="80" r="15"/><circle cx="24" cy="35" r="15"/><circle cx="76" cy="35" r="15"/><circle cx="24" cy="65" r="15"/><circle cx="76" cy="65" r="15"/></svg>
+<img src="assets/yamti-hero.jpg" alt="Nicolle Yamtiravi segurando uma tigela de cristal de quartzo junto ao ouvido" width="864" height="1080" fetchpriority="high" class="hero-photo" style="position: relative; display: block; width: 100%; max-width: 420px; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 210px 210px 24px 24px; background: #E8DFF0">
+<button type="button" class="bowl-btn" aria-pressed="false"><span class="bowl-dot" aria-hidden="true"></span><span class="bowl-label">Tocar a tigela de cristal</span></button>
 </div>
 </div>
 </section>
@@ -106,7 +112,8 @@ a{color:#7A5B22}a:hover{color:#2E2638}
 </div>
 </section>
 
-<section style="background: #EEF5F3">
+<section class="steps" style="position: relative; background: #EEF5F3">
+<svg class="wave-line" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 Q 90 5 180 30 T 360 30 T 540 30 T 720 30 T 900 30 T 1080 30 T 1260 30 T 1440 30 T 1620 30 T 1800 30" fill="none" stroke="#B08A4A" stroke-width="1.2" opacity=".55"/><path d="M0 30 Q 120 50 240 30 T 480 30 T 720 30 T 960 30 T 1200 30 T 1440 30 T 1680 30 T 1920 30" fill="none" stroke="#9C86C2" stroke-width="1" opacity=".4"/></svg>
 <div class="wrap" style="padding-top: 96px; padding-bottom: 96px">
 <p style="margin: 0 0 16px; font-family: Cinzel, serif; font-size: 14px; letter-spacing: 0.24em; color: #7A5B22">COMO É UMA SESSÃO</p>
 <h2 style="margin: 0 0 48px; max-width: 640px; font-family: 'Cormorant Garamond', serif; font-weight: 400; font-size: clamp(36px, 4vw, 54px); line-height: 1.1; color: #2E2638">Você só precisa deitar, respirar e escutar</h2>
@@ -120,15 +127,17 @@ a{color:#7A5B22}a:hover{color:#2E2638}
 </div>
 </section>
 
-<section id="musica" style="background: #2E2638; color: #E9E2F0">
-<div class="wrap" style="display: flex; flex-wrap: wrap; align-items: center; gap: 56px; padding-top: 104px; padding-bottom: 104px">
-<img src="assets/yamti-ep-till-the-sun.jpg" alt="Capa do EP Till the Sun, de Nicolle Yamtiravi" width="640" height="640" loading="lazy" style="flex: 0 1 380px; min-width: 0; width: 100%; max-width: 380px; height: auto; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 16px; background: #463C52">
+<section id="musica" class="music" style="position: relative; overflow: hidden; background: #2E2638; color: #E9E2F0">
+<div class="eq" aria-hidden="true"></div>
+<div class="orb orb-night" aria-hidden="true"></div>
+<div class="wrap" style="position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 56px; padding-top: 104px; padding-bottom: 104px">
+<img src="assets/yamti-ep-till-the-sun.jpg" alt="Capa do EP Till the Sun, de Nicolle Yamtiravi" class="halo" width="640" height="640" loading="lazy" style="flex: 0 1 380px; min-width: 0; width: 100%; max-width: 380px; height: auto; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 16px; background: #463C52">
 <div style="flex: 1 1 420px; min-width: 0">
 <p style="margin: 0 0 16px; font-family: Cinzel, serif; font-size: 14px; letter-spacing: 0.24em; color: #D9B877">MÚSICA AUTORAL</p>
 <h2 style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 400; font-size: clamp(40px, 5vw, 64px); line-height: 1.05; color: #FBF7EF">Till the Sun</h2>
 <p style="margin: 8px 0 24px; font-size: 15px; color: #CFC6DB">EP · 6 faixas · 2024</p>
 <p style="margin: 0 0 32px; max-width: 520px">Canções para soltar, respirar e deixar o sol aparecer. Música que nasce do mesmo lugar das sessões: da escuta, da natureza e do encontro.</p>
-<a href="https://open.spotify.com/album/67yxIT8ethujyka0xL2EHJ" style="display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 30px; background: #D9B877; color: #2E2638; text-decoration: none; border-radius: 999px; font-size: 16px; font-weight: 400">Ouvir no Spotify</a>
+<a href="https://open.spotify.com/album/67yxIT8ethujyka0xL2EHJ" class="btn btn-glow btn-gold" style="display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 30px; background: #D9B877; color: #2E2638; text-decoration: none; border-radius: 999px; font-size: 16px; font-weight: 400">Ouvir no Spotify</a>
 </div>
 </div>
 </section>
@@ -145,14 +154,15 @@ a{color:#7A5B22}a:hover{color:#2E2638}
 </div>
 </section>
 
-<section id="contato" style="background: #F3ECDF">
-<div class="wrap" style="text-align: center; padding-top: 104px; padding-bottom: 104px; display: flex; flex-direction: column; align-items: center">
-<svg width="64" height="64" viewBox="0 0 100 100" fill="none" stroke="#B08A4A" stroke-width="1.6" aria-hidden="true"><circle cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="16"/><circle cx="50" cy="34" r="16"/><circle cx="50" cy="66" r="16"/><circle cx="36.1" cy="42" r="16"/><circle cx="63.9" cy="42" r="16"/><circle cx="36.1" cy="58" r="16"/><circle cx="63.9" cy="58" r="16"/></svg>
+<section id="contato" class="contact" style="position: relative; overflow: hidden; background: #F3ECDF">
+<div class="orb orb-contact" aria-hidden="true"></div>
+<div class="wrap" style="position: relative; z-index: 2; text-align: center; padding-top: 104px; padding-bottom: 104px; display: flex; flex-direction: column; align-items: center">
+<svg class="breathe" width="64" height="64" viewBox="0 0 100 100" fill="none" stroke="#B08A4A" stroke-width="1.6" aria-hidden="true"><circle cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="16"/><circle cx="50" cy="34" r="16"/><circle cx="50" cy="66" r="16"/><circle cx="36.1" cy="42" r="16"/><circle cx="63.9" cy="42" r="16"/><circle cx="36.1" cy="58" r="16"/><circle cx="63.9" cy="58" r="16"/></svg>
 <h2 style="margin: 28px 0 16px; max-width: 720px; font-family: 'Cormorant Garamond', serif; font-weight: 400; font-size: clamp(40px, 5vw, 64px); line-height: 1.05; color: #2E2638">Vamos vibrar juntos?</h2>
 <p style="margin: 0 0 36px; max-width: 520px">Agende sua sessão individual, leve o sound healing para o seu espaço ou convide para um show.</p>
 <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 14px">
-<a href="https://wa.me/554199021657?text=Ol%C3%A1%20Nicolle!%20Vim%20pelo%20site%20e%20quero%20saber%20mais%20sobre%20as%20sess%C3%B5es%20de%20Sound%20Healing." style="display: inline-flex; align-items: center; min-height: 52px; padding: 0 30px; background: #2E2638; color: #FBF7EF; text-decoration: none; border-radius: 999px; font-size: 16px">WhatsApp (41) 9902-1657</a>
-<a href="https://www.instagram.com/nicolle.yamtiravi/" style="display: inline-flex; align-items: center; min-height: 52px; padding: 0 30px; border: 1px solid #B08A4A; color: #2E2638; text-decoration: none; border-radius: 999px; font-size: 16px">@nicolle.yamtiravi</a>
+<a class="btn btn-glow" href="https://wa.me/554199021657?text=Ol%C3%A1%20Nicolle!%20Vim%20pelo%20site%20e%20quero%20saber%20mais%20sobre%20as%20sess%C3%B5es%20de%20Sound%20Healing." style="display: inline-flex; align-items: center; min-height: 52px; padding: 0 30px; background: #2E2638; color: #FBF7EF; text-decoration: none; border-radius: 999px; font-size: 16px">WhatsApp (41) 9902-1657</a>
+<a class="btn" href="https://www.instagram.com/nicolle.yamtiravi/" style="display: inline-flex; align-items: center; min-height: 52px; padding: 0 30px; border: 1px solid #B08A4A; color: #2E2638; text-decoration: none; border-radius: 999px; font-size: 16px">@nicolle.yamtiravi</a>
 </div>
 </div>
 </section>
@@ -165,5 +175,6 @@ a{color:#7A5B22}a:hover{color:#2E2638}
 </footer>
 
 </div>
+<script src="motion.js" defer></script>
 </body>
 </html>

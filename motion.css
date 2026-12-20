@@ -1,0 +1,102 @@
+/* Yamti Soul — movimento, luz e brilho */
+:root{--gold:#B08A4A;--gold-l:#D9B877;--lilac:#C9B6E4;--aqua:#9FD6CF;--ink:#2E2638}
+
+html,body{overflow-x:clip}
+.steps{overflow-x:clip}
+
+/* Cabeçalho translúcido */
+.site-header{position:sticky;top:0;z-index:50;background:rgba(251,247,239,.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.logo svg{transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.logo:hover svg{transform:rotate(180deg)}
+
+/* Orbes de luz iridescente */
+.orb{position:absolute;border-radius:50%;filter:blur(60px);opacity:.55;pointer-events:none;z-index:0;will-change:transform}
+.orb-a{width:520px;height:520px;background:radial-gradient(circle,#E3D4F5 0%,rgba(227,212,245,0) 70%);top:-160px;right:-120px;animation:drift-a 22s ease-in-out infinite alternate}
+.orb-b{width:440px;height:440px;background:radial-gradient(circle,#CBEDE8 0%,rgba(203,237,232,0) 70%);bottom:-180px;left:-140px;animation:drift-b 26s ease-in-out infinite alternate}
+.orb-c{width:300px;height:300px;background:radial-gradient(circle,#F6E2B5 0%,rgba(246,226,181,0) 70%);top:30%;left:38%;opacity:.45;animation:drift-c 18s ease-in-out infinite alternate}
+.orb-night{width:620px;height:620px;background:radial-gradient(circle,rgba(217,184,119,.35) 0%,rgba(217,184,119,0) 65%);top:-200px;left:-160px;opacity:.7;animation:drift-b 24s ease-in-out infinite alternate}
+.orb-contact{width:640px;height:640px;background:radial-gradient(circle,#E8DCF6 0%,rgba(232,220,246,0) 65%);top:50%;left:50%;margin:-320px 0 0 -320px;animation:breathe-orb 9s ease-in-out infinite}
+@keyframes drift-a{to{transform:translate(-90px,70px) scale(1.12)}}
+@keyframes drift-b{to{transform:translate(110px,-60px) scale(1.18)}}
+@keyframes drift-c{to{transform:translate(-60px,-40px) scale(.85)}}
+@keyframes breathe-orb{50%{transform:scale(1.15);opacity:.8}}
+
+/* Partículas e luz do cursor */
+.sparkles{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.pointer-light{position:absolute;width:420px;height:420px;margin:-210px 0 0 -210px;border-radius:50%;background:radial-gradient(circle,rgba(255,240,205,.55),rgba(255,240,205,0) 65%);pointer-events:none;z-index:1;opacity:0;transition:opacity .6s;left:0;top:0}
+.hero:hover .pointer-light{opacity:1}
+
+/* Brilho na palavra-chave */
+.shimmer{background:linear-gradient(100deg,#7A5B22 0%,#7A5B22 35%,#C9A35E 45%,#9C86C2 52%,#5FA59C 58%,#7A5B22 68%,#7A5B22 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:shimmer 7s ease-in-out infinite;padding-right:.08em}
+@keyframes shimmer{0%{background-position:100% 0}60%,100%{background-position:0 0}}
+
+/* Arte do topo: mandala, ondas sonoras e foto */
+.hero-art{isolation:isolate}
+.mandala-spin{animation:spin 90s linear infinite;transform-origin:50% 50%}
+.mandala-spin circle{stroke-dasharray:320;stroke-dashoffset:320;animation:draw 3.2s cubic-bezier(.4,0,.2,1) forwards}
+.mandala-spin circle:nth-child(2n){animation-delay:.25s}.mandala-spin circle:nth-child(3n){animation-delay:.5s}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes draw{to{stroke-dashoffset:0}}
+.ripples{position:absolute;left:50%;top:50%;width:0;height:0;z-index:0}
+.ripples span{position:absolute;left:-210px;top:-210px;width:420px;height:420px;border-radius:50%;border:1px solid rgba(176,138,74,.55);box-shadow:0 0 24px rgba(217,184,119,.25),inset 0 0 24px rgba(201,182,228,.2);opacity:0;animation:ripple 8s cubic-bezier(.2,.6,.3,1) infinite}
+.ripples span:nth-child(2){animation-delay:2s}.ripples span:nth-child(3){animation-delay:4s}.ripples span:nth-child(4){animation-delay:6s}
+@keyframes ripple{0%{transform:scale(.55);opacity:0}15%{opacity:.9}100%{transform:scale(1.55);opacity:0}}
+.hero-art.ringing .ripples span{animation-duration:3.2s}
+.hero-photo{animation:float 9s ease-in-out infinite;box-shadow:0 30px 80px -30px rgba(46,38,56,.45),0 0 0 1px rgba(176,138,74,.25)}
+@keyframes float{50%{transform:translateY(-10px)}}
+
+/* Botão da tigela */
+.bowl-btn{position:absolute;bottom:-22px;left:50%;transform:translateX(-50%);z-index:3;display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border:1px solid rgba(176,138,74,.6);border-radius:999px;background:rgba(251,247,239,.92);backdrop-filter:blur(8px);color:var(--ink);font:400 15px Jost,sans-serif;letter-spacing:.03em;cursor:pointer;white-space:nowrap;box-shadow:0 10px 30px -12px rgba(46,38,56,.35);transition:box-shadow .4s,transform .4s}
+.bowl-btn:hover{box-shadow:0 0 0 6px rgba(217,184,119,.18),0 14px 34px -12px rgba(46,38,56,.4)}
+.bowl-btn:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.bowl-dot{width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#D9B877 45%,#9C86C2);box-shadow:0 0 0 0 rgba(217,184,119,.7);animation:dot 2.4s ease-out infinite}
+@keyframes dot{0%{box-shadow:0 0 0 0 rgba(217,184,119,.7)}100%{box-shadow:0 0 0 14px rgba(217,184,119,0)}}
+
+/* Botões com brilho */
+.btn{position:relative;overflow:hidden;transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s}
+.btn::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);transition:left .8s ease}
+.btn:hover{transform:translateY(-2px)}
+.btn:hover::after{left:130%}
+.btn-glow{animation:glow 4s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(217,184,119,0)}50%{box-shadow:0 0 28px 2px rgba(217,184,119,.45)}}
+
+/* Cartões de serviço */
+.card{transition:transform .5s cubic-bezier(.2,.7,.2,1),box-shadow .5s,border-color .5s}
+.card:hover{transform:translateY(-6px);box-shadow:0 24px 50px -24px rgba(46,38,56,.35),0 0 40px -10px rgba(217,184,119,.45);border-color:#D9B877!important}
+.card svg{animation:bob 5s ease-in-out infinite}
+.card:nth-child(2) svg{animation-delay:-1.2s}.card:nth-child(3) svg{animation-delay:-2.4s}.card:nth-child(4) svg{animation-delay:-3.6s}
+@keyframes bob{50%{transform:translateY(-4px) rotate(-4deg)}}
+
+/* Linha de onda entre seções */
+.wave-line{position:absolute;top:-30px;left:0;width:200%;height:60px;animation:wave 18s linear infinite;pointer-events:none}
+@keyframes wave{to{transform:translateX(-50%)}}
+
+/* Seção de música: equalizador e halo */
+.eq{position:absolute;left:0;right:0;bottom:0;height:140px;display:flex;align-items:flex-end;gap:6px;padding:0 6px;opacity:.22;z-index:1;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent)}
+.eq i{flex:1;min-width:3px;border-radius:3px 3px 0 0;background:linear-gradient(to top,#D9B877,#C9B6E4);height:20%;transform-origin:bottom;animation:eq 2.4s ease-in-out infinite alternate}
+@keyframes eq{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
+.halo{animation:halo 6s ease-in-out infinite}
+@keyframes halo{0%,100%{box-shadow:0 0 0 0 rgba(217,184,119,0),0 30px 60px -20px rgba(0,0,0,.5)}50%{box-shadow:0 0 70px 6px rgba(217,184,119,.38),0 30px 60px -20px rgba(0,0,0,.5)}}
+
+/* Fotos das vivências */
+.photo-zoom{overflow:hidden;border-radius:16px}
+.photo-zoom img{transition:transform 1.4s cubic-bezier(.2,.7,.2,1),filter 1.4s}
+.photo-zoom:hover img{transform:scale(1.06);filter:saturate(1.15) brightness(1.04)}
+
+/* Mandala do contato respirando */
+.breathe{animation:breathe 6s ease-in-out infinite;filter:drop-shadow(0 0 10px rgba(217,184,119,.55))}
+@keyframes breathe{50%{transform:scale(1.12) rotate(30deg)}}
+
+/* Entrada ao rolar */
+.js .reveal{opacity:0;transform:translateY(28px);filter:blur(4px);transition:opacity 1s ease,transform 1s cubic-bezier(.2,.7,.2,1),filter 1s ease;transition-delay:var(--d,0s)}
+.js .reveal.in{opacity:1;transform:none;filter:none}
+
+/* Quem prefere menos movimento */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .mandala-spin circle{stroke-dashoffset:0}
+  .ripples,.sparkles,.pointer-light,.eq{display:none}
+  .js .reveal{opacity:1;transform:none;filter:none}
+  .shimmer{color:#7A5B22!important;background:none}
+}
+@media (max-width:700px){.site-header{position:relative}.orb{filter:blur(40px)}.pointer-light{display:none}.ripples span{left:-150px;top:-150px;width:300px;height:300px}}
