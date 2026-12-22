@@ -159,3 +159,22 @@ html,body{overflow-x:clip}
 .card-link:focus-visible{outline:2px solid #B08A4A;outline-offset:4px}
 
 @media (prefers-reduced-motion: reduce){.slideshow img{transform:none}.hero-rings{opacity:.35}.scroll-cue span{opacity:1}}
+
+/* ===== Topo: texto à esquerda, logo animada à direita ===== */
+.hero-inner{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center;gap:clamp(32px,5vw,72px);text-align:left}
+.hero-logo{position:relative;width:100%;max-width:500px;aspect-ratio:1;justify-self:center}
+.hero-logo .mandala-spin{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 6px rgba(217,184,119,.55))}
+.hero-logo .ripples span{left:-50%;top:-50%;width:100%;height:100%;border-color:rgba(176,138,74,.5)}
+.hero-logo .ripples{left:50%;top:50%;width:100%;height:100%;transform:translate(-50%,-50%)}
+.hero-logo .ripples span{left:0;top:0}
+.logo-glow{position:absolute;inset:18%;border-radius:50%;background:radial-gradient(circle,rgba(255,240,205,.95),rgba(236,214,245,.55) 45%,transparent 70%);filter:blur(10px);animation:glowpulse 6s ease-in-out infinite}
+@keyframes glowpulse{50%{transform:scale(1.18);opacity:.7}}
+.hero.ringing .logo-glow{animation-duration:1.6s}
+@media (max-width:860px){
+  .hero-inner{grid-template-columns:1fr;text-align:center;padding-top:72px}
+  .hero-text h1,.hero-text p{margin-left:auto!important;margin-right:auto!important}
+  .hero-text>div{justify-content:center!important}
+  .hero-logo{max-width:300px;grid-row:1}
+}
+.hero-logo .ripples span{animation-name:ripple-in}
+@keyframes ripple-in{0%{transform:scale(.3);opacity:0}15%{opacity:.9}100%{transform:scale(1.02);opacity:0}}
