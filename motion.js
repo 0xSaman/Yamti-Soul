@@ -11,6 +11,29 @@
     img.parentNode.insertBefore(w, img); w.appendChild(img);
   });
 
+
+  /* Fotos alternando na seção Sobre */
+  var show = document.querySelector('.slideshow');
+  if (show) {
+    var imgs = show.querySelectorAll('img'), dots = show.querySelector('.slide-dots'), cur = 0, tm = 0;
+    function go(n) {
+      imgs[cur].classList.remove('is-active'); dots.children[cur].removeAttribute('aria-current');
+      cur = (n + imgs.length) % imgs.length;
+      imgs[cur].classList.add('is-active'); dots.children[cur].setAttribute('aria-current', 'true');
+    }
+    imgs.forEach(function (im, i) {
+      var b = document.createElement('button'); b.type = 'button';
+      b.setAttribute('aria-label', 'Foto ' + (i + 1) + ' de ' + imgs.length);
+      if (i === 0) b.setAttribute('aria-current', 'true');
+      b.addEventListener('click', function () { go(i); restart(); });
+      dots.appendChild(b);
+    });
+    function restart() { clearInterval(tm); if (!reduce.matches) tm = setInterval(function () { go(cur + 1); }, 5000); }
+    show.addEventListener('mouseenter', function () { clearInterval(tm); });
+    show.addEventListener('mouseleave', restart);
+    restart();
+  }
+
   /* Equalizador */
   var eq = document.querySelector('.eq');
   if (eq) {
@@ -25,7 +48,7 @@
   }
 
   /* Entrada ao rolar */
-  var targets = document.querySelectorAll('section h2, section h3, section p, section .card, section .photo-zoom, section .btn, #sobre img, #musica img, .steps [style*="border-top"]');
+  var targets = document.querySelectorAll('section h2, section h3, section p, section .card, section .photo-zoom, section .btn, #sobre .slideshow, #sobre li, #musica img, .steps [style*="border-top"]');
   var groups = new Map();
   targets.forEach(function (el) {
     if (el.closest('.hero')) return;
@@ -104,7 +127,7 @@
   }
 
   /* Tigela de cristal (som sintetizado) */
-  var btn = document.querySelector('.bowl-btn'), art = document.querySelector('.hero-art'), ac = null, timer = 0;
+  var btn = document.querySelector('.bowl-btn'), art = document.querySelector('.hero'), ac = null, timer = 0;
   function strike() {
     var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     ac = ac || new AC(); if (ac.state === 'suspended') ac.resume();
