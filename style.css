@@ -99,11 +99,6 @@ section{position:relative}
 @keyframes cue{0%{opacity:0;transform:translateY(0)}30%{opacity:1}100%{opacity:0;transform:translateY(16px)}}
 
 /* Faixa espectro */
-.spectrum{display:grid;grid-template-columns:repeat(7,1fr);height:110px;align-items:end;gap:0}
-.spectrum div{position:relative;height:100%;display:flex;align-items:flex-end;justify-content:center;padding-bottom:12px;font:400 14px var(--caps);letter-spacing:.14em;color:rgba(20,17,29,.85)}
-.spectrum div::before{content:"";position:absolute;inset:0;transform-origin:bottom;animation:bar 2.8s ease-in-out infinite alternate}
-.spectrum div span{position:relative}
-.spectrum div:nth-child(1)::before{background:var(--c1)}.spectrum div:nth-child(2)::before{background:var(--c2);animation-delay:-.4s}.spectrum div:nth-child(3)::before{background:var(--c3);animation-delay:-.8s}.spectrum div:nth-child(4)::before{background:var(--c4);animation-delay:-1.2s}.spectrum div:nth-child(5)::before{background:var(--c5);animation-delay:-1.6s}.spectrum div:nth-child(6)::before{background:var(--c6);animation-delay:-2s}.spectrum div:nth-child(7)::before{background:var(--c7);animation-delay:-2.4s}
 @keyframes bar{from{transform:scaleY(.45)}to{transform:scaleY(1)}}
 
 /* Sobre */
@@ -282,8 +277,6 @@ figure.viv{margin:0}
   .bowl .note{font-size:28px}.bowl .name{font-size:10.5px;letter-spacing:.1em}.bowl .chak{font-size:12.5px}
   .wave{grid-template-columns:110px 1fr}
   .viv-grid{grid-template-columns:1fr}
-  .spectrum{height:80px}
-  .spectrum div{font-size:12px;letter-spacing:.08em}
   .sci{padding:24px}
 }
 
@@ -428,20 +421,12 @@ figure.viv{margin:0}
 .notes-row li:nth-child(5){background:var(--p5);color:var(--p5)}.notes-row li:nth-child(6){background:var(--p6);color:var(--p6)}
 .notes-row li:nth-child(7){background:var(--p7);color:var(--p7)}
 .notes-row li.hit{transform:translateY(-10px) scale(1.15);box-shadow:0 0 22px 2px currentColor}
-.spectrum div::before{animation:none;transform:scaleY(var(--s,.5));transition:transform .42s cubic-bezier(.2,.8,.2,1)}
-.spectrum div.hit::before{transition-duration:.12s}
-.spectrum div:nth-child(1)::before{background:var(--p1)}.spectrum div:nth-child(2)::before{background:var(--p2)}
-.spectrum div:nth-child(3)::before{background:var(--p3)}.spectrum div:nth-child(4)::before{background:var(--p4)}
-.spectrum div:nth-child(5)::before{background:var(--p5)}.spectrum div:nth-child(6)::before{background:var(--p6)}
-.spectrum div:nth-child(7)::before{background:var(--p7)}
-.spectrum div{color:rgba(46,38,56,.75)}
 :root[data-theme=light] .notes-row li{color:inherit}
 :root[data-theme=light] .notes-row li:nth-child(1){color:var(--p1)}:root[data-theme=light] .notes-row li:nth-child(2){color:var(--p2)}
 :root[data-theme=light] .notes-row li:nth-child(3){color:var(--p3)}:root[data-theme=light] .notes-row li:nth-child(4){color:var(--p4)}
 :root[data-theme=light] .notes-row li:nth-child(5){color:var(--p5)}:root[data-theme=light] .notes-row li:nth-child(6){color:var(--p6)}
 :root[data-theme=light] .notes-row li:nth-child(7){color:var(--p7)}
 :root[data-theme=light] .notes-row li{box-shadow:inset 0 0 0 1px rgba(46,38,56,.08)}
-@media (prefers-reduced-motion:reduce){.spectrum div::before{transform:scaleY(.8)}}
 /* Logo grande do topo em tons pastéis claros */
 .logo7 svg.spin circle:nth-child(1){stroke:var(--p1)!important}.logo7 svg.spin circle:nth-child(2){stroke:var(--p2)!important}
 .logo7 svg.spin circle:nth-child(3){stroke:var(--p3)!important}.logo7 svg.spin circle:nth-child(4){stroke:var(--p4)!important}
@@ -449,3 +434,33 @@ figure.viv{margin:0}
 .logo7 svg.spin circle:nth-child(7){stroke:var(--p7)!important}
 :root[data-theme=light] .logo7 svg.spin circle:not(.outer){stroke-width:1.1;filter:drop-shadow(0 0 1.2px rgba(122,91,34,.35))}
 :root[data-theme=light]{--p1:#EDB3BA;--p2:#F1C29F;--p3:#E8D18A;--p4:#A9D8BC;--p5:#A8CCE6;--p6:#B5B8E8;--p7:#D4B6EA}
+
+
+/* ===== Melodia das sete notas ===== */
+.melodia{position:relative;height:220px;overflow:hidden;background:linear-gradient(to bottom,transparent,rgba(255,255,255,.015) 40%,rgba(255,255,255,.035));border-top:1px solid rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.05)}
+:root[data-theme=light] .melodia{background:linear-gradient(to bottom,transparent,rgba(176,138,74,.035) 50%,rgba(176,138,74,.07));border-color:rgba(176,138,74,.12)}
+.mel-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.mel-keys{position:absolute;inset:0;display:grid;grid-template-columns:repeat(7,1fr)}
+.mel-key{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:16px;gap:3px;-webkit-tap-highlight-color:transparent}
+.mel-key b{font:400 14px var(--caps);letter-spacing:.18em;color:var(--ivory);opacity:.62;transition:opacity .5s,color .5s,text-shadow .6s,transform .45s cubic-bezier(.2,.9,.25,1.4)}
+.mel-key i{font:300 10.5px var(--sans);font-style:normal;letter-spacing:.08em;color:var(--ivory);opacity:.32;transition:opacity .5s}
+.mel-key.on b{opacity:1;color:var(--k);text-shadow:0 0 14px var(--k),0 0 2px var(--k);transform:translateY(-3px)}
+.mel-key.on i{opacity:.7}
+.mel-key:focus-visible b{outline:1px solid var(--k);outline-offset:6px;border-radius:2px}
+:root[data-theme=light] .mel-key b{color:#2E2638}
+:root[data-theme=light] .mel-key i{color:#2E2638}
+:root[data-theme=light] .mel-key.on b{color:#2E2638;text-shadow:0 0 12px var(--k),0 0 22px var(--k)}
+.mel-sound{all:unset;cursor:pointer;position:absolute;top:14px;right:18px;display:flex;align-items:center;gap:9px;padding:7px 14px 7px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(20,17,29,.35);backdrop-filter:blur(6px);color:var(--ivory);font:400 12.5px var(--sans);letter-spacing:.04em;transition:border-color .4s,background .4s}
+.mel-sound small{font-size:10.5px;opacity:.5;letter-spacing:.06em}
+.mel-sound:hover{border-color:rgba(255,255,255,.32)}
+.mel-sound .ico{width:16px;height:14px;display:flex;align-items:flex-end;gap:2px}
+.mel-sound .ico::before,.mel-sound .ico::after{content:"";flex:1;height:40%;border-radius:1px;background:currentColor;opacity:.75}
+.mel-sound .ico{background:linear-gradient(currentColor,currentColor) center bottom/3px 70% no-repeat}
+.mel-sound[aria-pressed=true]{border-color:var(--p6);background:rgba(207,209,241,.12)}
+.mel-sound[aria-pressed=true] .ico::before{animation:eqb .9s ease-in-out infinite alternate}
+.mel-sound[aria-pressed=true] .ico::after{animation:eqb .7s ease-in-out -.3s infinite alternate}
+@keyframes eqb{to{height:100%}}
+.mel-sound:focus-visible{outline:1px solid var(--p6);outline-offset:3px}
+:root[data-theme=light] .mel-sound{background:rgba(255,252,245,.6);border-color:rgba(176,138,74,.3);color:#2E2638}
+:root[data-theme=light] .mel-sound[aria-pressed=true]{border-color:#B08A4A;background:rgba(176,138,74,.12)}
+@media (max-width:720px){.melodia{height:170px}.mel-key b{font-size:11.5px;letter-spacing:.08em}.mel-key i{font-size:9px}.mel-key{padding-bottom:12px}.mel-sound{top:10px;right:10px;padding:6px 11px 6px 9px;font-size:11.5px}.mel-sound small{display:none}}
