@@ -3,7 +3,24 @@
   var root = document.documentElement;
   root.classList.add('js');
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-  var COLORS = ['227,163,170', '237,181,144', '230,205,133', '154,205,175', '147,190,219', '163,167,218', '199,166,222'];
+  var DARK_COLORS = ['227,163,170', '237,181,144', '230,205,133', '154,205,175', '147,190,219', '163,167,218', '199,166,222'];
+  var LIGHT_COLORS = ['181,96,106', '198,127,85', '191,160,74', '94,154,120', '79,134,168', '93,99,163', '138,98,168'];
+  var COLORS = DARK_COLORS;
+  var isLight = function () { return root.dataset.theme === 'light'; };
+  var applyTheme = function () {
+    COLORS = isLight() ? LIGHT_COLORS : DARK_COLORS;
+    var tb = document.querySelector('.theme-toggle');
+    if (tb) { tb.setAttribute('aria-pressed', String(isLight())); tb.setAttribute('aria-label', isLight() ? 'Ativar modo escuro' : 'Ativar modo claro'); }
+    var mc = document.querySelector('meta[name="theme-color"]'); if (mc) mc.setAttribute('content', isLight() ? '#FBF7F1' : '#14111D');
+  };
+  applyTheme();
+  var tbtn = document.querySelector('.theme-toggle');
+  if (tbtn) tbtn.addEventListener('click', function () {
+    root.dataset.theme = isLight() ? 'dark' : 'light';
+    try { localStorage.setItem('yamti-theme', root.dataset.theme); } catch (e) {}
+    applyTheme();
+    document.querySelectorAll('canvas.cymatics').forEach(function (c) { var x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); });
+  });
 
   function whenVisible(el, start, stop) {
     if (!('IntersectionObserver' in window)) { start(); return; }
@@ -83,7 +100,7 @@
     var ctx = cv.getContext('2d'), W = 0, H = 0, dpr = Math.min(devicePixelRatio || 1, 2), parts = [], raf = 0, on = false;
     var spawn = function (any) {
       return { x: Math.random() * W, y: any ? Math.random() * H : H + 10, r: .6 + Math.random() * 2.2, vy: .12 + Math.random() * .35,
-        ph: Math.random() * 6.28, sp: .01 + Math.random() * .025, c: COLORS[(Math.random() * 7) | 0], sw: .3 + Math.random() * .8 };
+        ph: Math.random() * 6.28, sp: .01 + Math.random() * .025, ci: (Math.random() * 7) | 0, sw: .3 + Math.random() * .8 };
     };
     var size = function () {
       var r = cv.getBoundingClientRect(); W = r.width; H = r.height;
@@ -91,16 +108,16 @@
       parts = []; for (var n = Math.round(Math.min(110, W * H / 12000)); n--;) parts.push(spawn(true));
     };
     var frame = function () {
-      ctx.clearRect(0, 0, W, H); ctx.globalCompositeOperation = 'lighter';
+      ctx.clearRect(0, 0, W, H); var L = isLight(); ctx.globalCompositeOperation = L ? 'source-over' : 'lighter';
       for (var k = 0; k < parts.length; k++) {
         var p = parts[k]; p.y -= p.vy; p.ph += p.sp; p.x += Math.sin(p.ph) * p.sw * .4;
         if (p.y < -10) parts[k] = p = spawn(false);
-        var tw = .35 + .65 * Math.abs(Math.sin(p.ph * 1.7)), rad = p.r * 5;
+        var tw = (.35 + .65 * Math.abs(Math.sin(p.ph * 1.7))) * (L ? .45 : 1), rad = p.r * 5, pc = COLORS[p.ci];
         var g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, rad);
-        g.addColorStop(0, 'rgba(' + p.c + ',' + (.9 * tw) + ')'); g.addColorStop(1, 'rgba(' + p.c + ',0)');
+        g.addColorStop(0, 'rgba(' + pc + ',' + (.9 * tw) + ')'); g.addColorStop(1, 'rgba(' + pc + ',0)');
         ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, rad, 0, 6.283); ctx.fill();
         if (p.r > 2.2 && tw > .85) {
-          ctx.strokeStyle = 'rgba(' + p.c + ',' + (tw * .7) + ')'; ctx.lineWidth = .6; ctx.beginPath();
+          ctx.strokeStyle = 'rgba(' + pc + ',' + (tw * .7) + ')'; ctx.lineWidth = .6; ctx.beginPath();
           ctx.moveTo(p.x - p.r * 4, p.y); ctx.lineTo(p.x + p.r * 4, p.y); ctx.moveTo(p.x, p.y - p.r * 4); ctx.lineTo(p.x, p.y + p.r * 4); ctx.stroke();
         }
       }
@@ -127,7 +144,7 @@
     var cstep = function (t) {
       if (!last) last = t;
       if (t - last > 6500) { last = t; setMode(); }
-      c2.fillStyle = 'rgba(35,30,49,.32)'; c2.fillRect(0, 0, CW, CH);
+      c2.fillStyle = isLight() ? 'rgba(255,255,255,.34)' : 'rgba(35,30,49,.32)'; c2.fillRect(0, 0, CW, CH);
       var e = .004;
       for (var k = 0; k < P.length; k++) {
         var p = P[k], f = field(p.x, p.y), a = Math.abs(f);
@@ -143,7 +160,7 @@
       craf = requestAnimationFrame(cstep);
     };
     var still = function () {
-      c2.fillStyle = '#231E31'; c2.fillRect(0, 0, CW, CH);
+      c2.fillStyle = isLight() ? '#FFFFFF' : '#231E31'; c2.fillRect(0, 0, CW, CH);
       for (var it = 0; it < 220; it++) { for (var k = 0; k < P.length; k++) { var p = P[k], a = Math.abs(field(p.x, p.y)), e = .004;
         p.x -= (Math.abs(field(p.x + e, p.y)) - a) / e * .0011 * a; p.y -= (Math.abs(field(p.x, p.y + e)) - a) / e * .0011 * a; } }
       P.forEach(function (p) { c2.fillStyle = 'rgba(' + COLORS[((p.x + p.y) * 3.5 | 0) % 7] + ',.85)'; c2.fillRect(p.x * CW, p.y * CH, 1.8, 1.8); });
