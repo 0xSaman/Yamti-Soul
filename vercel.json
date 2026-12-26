@@ -1,5 +1,1 @@
-{
-  "redirects": [
-    { "source": "/new", "destination": "/new/", "permanent": true }
-  ]
-}
+{"redirects":[{"source":"/old","destination":"/old/","permanent":true},{"source":"/new","destination":"/","permanent":false},{"source":"/new/:path*","destination":"/:path*","permanent":false}]}
