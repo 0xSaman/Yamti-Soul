@@ -81,29 +81,56 @@
     window.ResizeObserver ? new ResizeObserver(size).observe(box) : addEventListener('resize', size);
 
     /* ---------- som: tigela de cristal sintetizada ---------- */
-    var ac = null, master = null, soundOn = false;
+    var ac = null, master = null, verb = null, soundOn = false, voices = [];
+    function impulse(sec, decay) {                                  /* reverberação de sala, gerada na hora */
+      var len = Math.round(ac.sampleRate * sec), buf = ac.createBuffer(2, len, ac.sampleRate);
+      for (var ch = 0; ch < 2; ch++) { var d = buf.getChannelData(ch); for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay); }
+      return buf;
+    }
     function initAudio() {
       var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
-      ac = new AC(); master = ac.createGain(); master.gain.value = .22;
-      var dly = ac.createDelay(1), fb = ac.createGain(), lp = ac.createBiquadFilter(), wet = ac.createGain();
-      dly.delayTime.value = .34; fb.gain.value = .38; lp.type = 'lowpass'; lp.frequency.value = 2200; wet.gain.value = .32;
-      master.connect(ac.destination); master.connect(dly); dly.connect(lp); lp.connect(fb); fb.connect(dly); lp.connect(wet); wet.connect(ac.destination);
+      ac = new AC();
+      var comp = ac.createDynamicsCompressor(); comp.threshold.value = -20; comp.ratio.value = 4; comp.attack.value = .01; comp.release.value = .4;
+      master = ac.createGain(); master.gain.value = 1.1;
+      var dry = ac.createGain(); dry.gain.value = .75;
+      verb = ac.createConvolver(); verb.buffer = impulse(5.5, 2.6);
+      var wet = ac.createGain(); wet.gain.value = .55;
+      master.connect(dry); dry.connect(comp); master.connect(verb); verb.connect(wet); wet.connect(comp); comp.connect(ac.destination);
       return true;
     }
     function tone(k, v) {
       if (!soundOn || !ac) return;
-      var t = ac.currentTime, f = HZ[k] * (Math.random() < .18 ? .5 : 1);
-      [[1, 1, 3.2], [2.0, .16, 1.6], [2.76, .07, 1.1], [5.4, .025, .6]].forEach(function (p) {
-        var o = ac.createOscillator(), g = ac.createGain();
-        o.type = 'sine'; o.frequency.value = f * p[0]; o.detune.value = (Math.random() - .5) * 6;
-        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(p[1] * v * .5, t + .025);
-        g.gain.exponentialRampToValueAtTime(.0001, t + p[2] * (.7 + v * .5));
-        o.connect(g); g.connect(master); o.start(t); o.stop(t + p[2] * 1.3 + .1);
+      var t = ac.currentTime + .01, f = HZ[k] * (Math.random() < .25 ? .5 : 1), len = 7 + Math.random() * 3;
+      /* limita as vozes para o som não embolar */
+      voices = voices.filter(function (x) { return x.end > t; });
+      while (voices.length > 14) { var old = voices.shift(); old.g.gain.cancelScheduledValues(t); old.g.gain.setTargetAtTime(0, t, .25); }
+      var out = ac.createGain(), pan = ac.createStereoPanner ? ac.createStereoPanner() : null;
+      out.gain.value = .16 * v;
+      if (pan) { pan.pan.value = (k - 3) / 4.5; out.connect(pan); pan.connect(master); } else out.connect(master);
+      /* o "uá-uá" da tigela: pulsação lenta no volume */
+      var lfo = ac.createOscillator(), lfoG = ac.createGain(), body = ac.createGain();
+      lfo.frequency.value = .9 + Math.random() * 1.6; lfoG.gain.value = .22; body.gain.value = 1;
+      lfo.connect(lfoG); lfoG.connect(body.gain); body.connect(out);
+      /* parciais: fundamental com par levemente desafinado (batimento) + harmônicos de vidro bem suaves */
+      [[1, 1, 1], [1, .55, .9, 1.6 + Math.random()], [2.72, .1, .32], [5.15, .035, .14], [.5, .18, .8]].forEach(function (p) {
+        var o = ac.createOscillator(), g = ac.createGain(), d = len * p[2];
+        o.type = 'sine'; o.frequency.value = f * p[0] + (p[3] || 0);
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(p[1], t + .012);
+        g.gain.setTargetAtTime(p[1] * .55, t + .02, .35); g.gain.setTargetAtTime(0, t + .6, d / 4.5);
+        o.connect(g); g.connect(body); o.start(t); o.stop(t + d + .2);
       });
+      /* batida macia da baqueta de camurça */
+      var nb = ac.createBuffer(1, Math.round(ac.sampleRate * .05), ac.sampleRate), nd = nb.getChannelData(0);
+      for (var i = 0; i < nd.length; i++) nd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / nd.length, 3);
+      var ns = ac.createBufferSource(), bp = ac.createBiquadFilter(), ng = ac.createGain();
+      ns.buffer = nb; bp.type = 'bandpass'; bp.frequency.value = f * 3; bp.Q.value = 1.2; ng.gain.value = .25 * v;
+      ns.connect(bp); bp.connect(ng); ng.connect(out); ns.start(t);
+      lfo.start(t); lfo.stop(t + len + .3);
+      voices.push({ g: out, end: t + len });
     }
     if (sndBtn) sndBtn.addEventListener('click', function () {
       if (!ac && !initAudio()) return;
-      soundOn = !soundOn; if (soundOn && ac.state === 'suspended') ac.resume();
+      soundOn = !soundOn; if (soundOn && ac.state === 'suspended') ac.resume(); beat = soundOn ? 820 : 340; queue.length = 0; nextPhrase = now() + 200;
       sndBtn.setAttribute('aria-pressed', soundOn); sndBtn.querySelector('.txt').textContent = soundOn ? 'Pausar o som' : 'Ouvir a melodia';
     });
 
