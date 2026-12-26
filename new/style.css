@@ -352,3 +352,65 @@ figure.viv{margin:0}
   .site-header .bar{position:relative;padding-right:calc(clamp(20px,5vw,64px) + 56px)}
   .theme-toggle{position:absolute;top:14px;right:clamp(20px,5vw,64px)}
 }
+
+/* ===== Modo claro com as cores do site principal ===== */
+:root[data-theme=light]{
+  --night:#FBF7EF;--deep:#F3ECDF;--surface:#FFFDF8;--line:#E6DCC8;
+  --ivory:#2E2638;--muted:#4A4256;--t3:#7A5B22;
+}
+:root[data-theme=light] body{background:#FBF7EF}
+:root[data-theme=light] .site-header{background:rgba(251,247,239,.85)}
+:root[data-theme=light] .rainbow-rule{background:#E6DCC8;opacity:1;height:1px}
+:root[data-theme=light] .brand svg circle{stroke:#B08A4A!important;stroke-opacity:1}
+:root[data-theme=light] .eyebrow,:root[data-theme=light] .eyebrow[style*="color"]{color:#7A5B22!important}
+:root[data-theme=light] .rainbow-text{background:linear-gradient(100deg,#7A5B22 0%,#7A5B22 30%,#C9A35E 42%,#9C86C2 52%,#5FA59C 60%,#7A5B22 72%,#7A5B22 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer-l 7s ease-in-out infinite}
+@keyframes shimmer-l{0%{background-position:100% 0}60%,100%{background-position:0 0}}
+:root[data-theme=light] .btn-solid{background:#2E2638;color:#FBF7EF}
+:root[data-theme=light] .btn-solid:hover{color:#FBF7EF;box-shadow:0 0 30px 2px rgba(217,184,119,.45)}
+:root[data-theme=light] .btn-ghost{background:transparent;border:1px solid #B08A4A;color:#2E2638}
+:root[data-theme=light] .btn-glow{animation-name:glow-l}
+@keyframes glow-l{0%,100%{box-shadow:0 0 0 0 rgba(217,184,119,0)}50%{box-shadow:0 0 28px 2px rgba(217,184,119,.45)}}
+/* topo: luzes do site principal */
+:root[data-theme=light] .aurora{opacity:.75;filter:blur(70px)}
+:root[data-theme=light] .aurora span{mix-blend-mode:normal}
+:root[data-theme=light] .aurora span:nth-child(1){background:radial-gradient(circle,#F3D9A4,transparent 65%)}
+:root[data-theme=light] .aurora span:nth-child(2){background:radial-gradient(circle,#DCC8F2,transparent 65%)}
+:root[data-theme=light] .aurora span:nth-child(3){background:radial-gradient(circle,#F6E2B5,transparent 65%)}
+:root[data-theme=light] .aurora span:nth-child(4){background:radial-gradient(circle,#BFE6DF,transparent 65%)}
+:root[data-theme=light] .aurora span:nth-child(5){background:radial-gradient(circle,#CFD8F5,transparent 65%)}
+:root[data-theme=light] .aurora span:nth-child(6){background:radial-gradient(circle,#F4CFDC,transparent 65%)}
+:root[data-theme=light] .aurora span:nth-child(7){background:radial-gradient(circle,#E3D4F5,transparent 65%)}
+:root[data-theme=light] .hero::after{background:none}
+:root[data-theme=light] .logo7 svg.spin circle.outer{stroke:#B08A4A;stroke-opacity:.8}
+:root[data-theme=light] .logo7 .glow{background:radial-gradient(circle,rgba(255,240,205,.95),rgba(236,214,245,.55) 45%,transparent 70%);opacity:.9;filter:blur(10px)}
+/* fundos das seções iguais ao principal */
+:root[data-theme=light] .sobre,:root[data-theme=light] .escala,:root[data-theme=light] .contato{background:#F3ECDF}
+:root[data-theme=light] .ciencia,:root[data-theme=light] .sessoes,:root[data-theme=light] .vivencias{background:#FBF7EF}
+:root[data-theme=light] .jornada{background:#EEF5F3}
+:root[data-theme=light] .journey .dot{box-shadow:0 0 0 6px #EEF5F3,0 0 20px var(--g)}
+:root[data-theme=light] .sci,:root[data-theme=light] .plan,:root[data-theme=light] .box,:root[data-theme=light] .steps-list li,:root[data-theme=light] .others a{background:#FFFDF8;border-color:#E6DCC8}
+:root[data-theme=light] .sci-stat{background:#FFFDF8}
+:root[data-theme=light] .plan.full{background:#FFFDF8;border:1.5px solid #B08A4A}
+:root[data-theme=light] .contato .halo{background:radial-gradient(circle,#E8DCF6 0%,rgba(232,220,246,0) 65%);animation:none;filter:blur(40px)}
+:root[data-theme=light] .contato .mandala circle{stroke:#B08A4A!important;stroke-opacity:1}
+/* música escura, como no site principal */
+:root[data-theme=light] .musica{background:#2E2638;--ivory:#FBF7EF;--muted:#E9E2F0;--t3:#D9B877;--night:#2E2638}
+:root[data-theme=light] .musica .eyebrow{color:#D9B877!important}
+:root[data-theme=light] .musica .btn-solid{background:#D9B877;color:#2E2638}
+:root[data-theme=light] .musica .eq{opacity:.22}
+.stat-title{font-size:clamp(26px,2.4vw,32px);line-height:1.15;margin:6px 0 14px}
+.stat-title .big-num{display:inline;font-size:2.3em;line-height:.9;margin:0 .08em 0 0;vertical-align:-.12em}
+/* Cimática: imagem da figura de Chladni */
+.sci-cym .cym-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;animation:cymzoom 40s ease-in-out infinite alternate}
+@keyframes cymzoom{from{transform:scale(1.04) rotate(0deg)}to{transform:scale(1.16) rotate(8deg)}}
+.sci-cym::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(20,17,29,.55));pointer-events:none}
+.sci-cym .txt{z-index:1}
+:root[data-theme=light] .sci-cym::after{background:linear-gradient(180deg,transparent 45%,rgba(46,38,56,.35))}
+/* Cimática: imagem ao lado do texto */
+.sci-cym{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:0;min-height:0;align-items:stretch}
+.sci-cym::after{display:none}
+.sci-cym .cym-img{position:relative;inset:auto;height:100%;min-height:320px;aspect-ratio:1;border-radius:24px 0 0 24px;animation:none}
+.sci-cym .txt{max-width:none;background:none;backdrop-filter:none;padding:32px;display:flex;flex-direction:column;justify-content:center;border-radius:0}
+:root[data-theme=light] .sci-cym .txt{background:none}
+@media (max-width:600px){.sci-cym{grid-template-columns:1fr}.sci-cym .cym-img{border-radius:24px 24px 0 0;min-height:0;height:auto}}
+:root[data-theme=light] .musica{color:#E9E2F0}
