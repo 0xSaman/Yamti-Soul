@@ -414,3 +414,7 @@ figure.viv{margin:0}
 :root[data-theme=light] .sci-cym .txt{background:none}
 @media (max-width:600px){.sci-cym{grid-template-columns:1fr}.sci-cym .cym-img{border-radius:24px 24px 0 0;min-height:0;height:auto}}
 :root[data-theme=light] .musica{color:#E9E2F0}
+.sci-cym .cym-light{display:none}
+:root[data-theme=light] .sci-cym .cym-light{display:block}
+:root[data-theme=light] .sci-cym .cym-dark{display:none}
+@media (max-width:600px){.sci-cym .cym-img{grid-row:1}}
