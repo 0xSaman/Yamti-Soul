@@ -50,6 +50,39 @@
     }
   }
 
+
+  /* Notas tocando em sequência aleatória, como uma melodia */
+  var noteBars = document.querySelectorAll('.spectrum div'), noteDots = document.querySelectorAll('.notes-row li');
+  if ((noteBars.length || noteDots.length) && !reduce.matches) {
+    var noteLevel = [], noteCur = 3, noteTmr = 0, notePlaying = false;
+    for (var q = 0; q < 7; q++) noteLevel[q] = .35 + Math.random() * .2;
+    var noteHit = function (k, strength) {
+      noteLevel[k] = Math.max(noteLevel[k], strength);
+      if (noteBars[k]) { noteBars[k].classList.add('hit'); setTimeout(function () { noteBars[k].classList.remove('hit'); }, 130); }
+      if (noteDots[k]) { noteDots[k].classList.add('hit'); setTimeout(function () { noteDots[k].classList.remove('hit'); }, 260 + Math.random() * 120); }
+    };
+    var noteStep = function () {
+      if (!notePlaying) return;
+      var r = Math.random();
+      var noteMove = r < .38 ? 1 : r < .72 ? -1 : r < .84 ? 2 : r < .94 ? -2 : (Math.random() < .5 ? 4 : -3);
+      noteCur = Math.min(6, Math.max(0, noteCur + noteMove));
+      noteHit(noteCur, .75 + Math.random() * .25);
+      if (Math.random() < .22) noteHit((noteCur + 2) % 7, .55 + Math.random() * .25);          /* acorde: terça */
+      if (Math.random() < .12) noteHit((noteCur + 4) % 7, .5 + Math.random() * .2);           /* quinta */
+      for (var k = 0; k < 7; k++) {
+        noteLevel[k] = Math.max(.28, noteLevel[k] * .78 + (Math.random() - .5) * .04);
+        if (noteBars[k]) noteBars[k].style.setProperty('--s', noteLevel[k].toFixed(3));
+      }
+      var noteBeats = [180, 240, 240, 320, 360, 480, 640];                                 /* ritmo variado */
+      noteTmr = setTimeout(noteStep, noteBeats[(Math.random() * noteBeats.length) | 0] + Math.random() * 60);
+    };
+    var noteStart = function () { if (!notePlaying) { notePlaying = true; noteStep(); } };
+    var noteStop = function () { notePlaying = false; clearTimeout(noteTmr); };
+    noteStart();
+    document.addEventListener('visibilitychange', function () { document.hidden ? noteStop() : noteStart(); });
+    reduce.addEventListener && reduce.addEventListener('change', function () { reduce.matches ? noteStop() : noteStart(); });
+  }
+
   /* Fotos alternando */
   var show = document.querySelector('.slideshow');
   if (show) {

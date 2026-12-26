@@ -419,3 +419,33 @@ figure.viv{margin:0}
 :root[data-theme=light] .sci-cym .cym-dark{display:none}
 @media (max-width:600px){.sci-cym .cym-img{grid-row:1}}
 .notes-row li{width:18px;height:18px}
+
+/* ===== Notas em tons pastéis claros + movimento aleatório (como uma música) ===== */
+:root{--p1:#F4C9CE;--p2:#F7D6BF;--p3:#F3E4B3;--p4:#C9E8D6;--p5:#C7DFF0;--p6:#CFD1F1;--p7:#E3CFF1}
+.notes-row li{animation:none;transition:transform .32s cubic-bezier(.2,.9,.25,1.4),box-shadow .5s ease}
+.notes-row li:nth-child(1){background:var(--p1);color:var(--p1)}.notes-row li:nth-child(2){background:var(--p2);color:var(--p2)}
+.notes-row li:nth-child(3){background:var(--p3);color:var(--p3)}.notes-row li:nth-child(4){background:var(--p4);color:var(--p4)}
+.notes-row li:nth-child(5){background:var(--p5);color:var(--p5)}.notes-row li:nth-child(6){background:var(--p6);color:var(--p6)}
+.notes-row li:nth-child(7){background:var(--p7);color:var(--p7)}
+.notes-row li.hit{transform:translateY(-10px) scale(1.15);box-shadow:0 0 22px 2px currentColor}
+.spectrum div::before{animation:none;transform:scaleY(var(--s,.5));transition:transform .42s cubic-bezier(.2,.8,.2,1)}
+.spectrum div.hit::before{transition-duration:.12s}
+.spectrum div:nth-child(1)::before{background:var(--p1)}.spectrum div:nth-child(2)::before{background:var(--p2)}
+.spectrum div:nth-child(3)::before{background:var(--p3)}.spectrum div:nth-child(4)::before{background:var(--p4)}
+.spectrum div:nth-child(5)::before{background:var(--p5)}.spectrum div:nth-child(6)::before{background:var(--p6)}
+.spectrum div:nth-child(7)::before{background:var(--p7)}
+.spectrum div{color:rgba(46,38,56,.75)}
+:root[data-theme=light] .notes-row li{color:inherit}
+:root[data-theme=light] .notes-row li:nth-child(1){color:var(--p1)}:root[data-theme=light] .notes-row li:nth-child(2){color:var(--p2)}
+:root[data-theme=light] .notes-row li:nth-child(3){color:var(--p3)}:root[data-theme=light] .notes-row li:nth-child(4){color:var(--p4)}
+:root[data-theme=light] .notes-row li:nth-child(5){color:var(--p5)}:root[data-theme=light] .notes-row li:nth-child(6){color:var(--p6)}
+:root[data-theme=light] .notes-row li:nth-child(7){color:var(--p7)}
+:root[data-theme=light] .notes-row li{box-shadow:inset 0 0 0 1px rgba(46,38,56,.08)}
+@media (prefers-reduced-motion:reduce){.spectrum div::before{transform:scaleY(.8)}}
+/* Logo grande do topo em tons pastéis claros */
+.logo7 svg.spin circle:nth-child(1){stroke:var(--p1)!important}.logo7 svg.spin circle:nth-child(2){stroke:var(--p2)!important}
+.logo7 svg.spin circle:nth-child(3){stroke:var(--p3)!important}.logo7 svg.spin circle:nth-child(4){stroke:var(--p4)!important}
+.logo7 svg.spin circle:nth-child(5){stroke:var(--p5)!important}.logo7 svg.spin circle:nth-child(6){stroke:var(--p6)!important}
+.logo7 svg.spin circle:nth-child(7){stroke:var(--p7)!important}
+:root[data-theme=light] .logo7 svg.spin circle:not(.outer){stroke-width:1.1;filter:drop-shadow(0 0 1.2px rgba(122,91,34,.35))}
+:root[data-theme=light]{--p1:#EDB3BA;--p2:#F1C29F;--p3:#E8D18A;--p4:#A9D8BC;--p5:#A8CCE6;--p6:#B5B8E8;--p7:#D4B6EA}
