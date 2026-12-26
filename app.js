@@ -498,3 +498,12 @@
     else whenVisible(cy, function () { if (!con) { con = true; craf = requestAnimationFrame(cstep); } }, function () { con = false; cancelAnimationFrame(craf); });
   }
 })();
+
+/* Início e logo: volta ao topo da página */
+document.querySelectorAll('a[href="#topo"]').forEach(function (a) {
+  a.addEventListener('click', function (e) {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  });
+});
