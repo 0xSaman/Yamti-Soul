@@ -418,3 +418,4 @@ figure.viv{margin:0}
 :root[data-theme=light] .sci-cym .cym-light{display:block}
 :root[data-theme=light] .sci-cym .cym-dark{display:none}
 @media (max-width:600px){.sci-cym .cym-img{grid-row:1}}
+.notes-row li{width:18px;height:18px}
