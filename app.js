@@ -128,11 +128,58 @@
       lfo.start(t); lfo.stop(t + len + .3);
       voices.push({ g: out, end: t + len });
     }
-    if (sndBtn) sndBtn.addEventListener('click', function () {
+    function setSound(on) {
       if (!ac && !initAudio()) return;
-      soundOn = !soundOn; if (soundOn && ac.state === 'suspended') ac.resume(); beat = soundOn ? 820 : 340; queue.length = 0; nextPhrase = now() + 200;
+      soundOn = on; if (soundOn && ac.state === 'suspended') ac.resume(); beat = soundOn ? 820 : 340; queue.length = 0; nextPhrase = now() + 200;
+      if (!soundOn) for (var z = 0; z < 7; z++) if (sing[z]) singStop(z);
       sndBtn.setAttribute('aria-pressed', soundOn); sndBtn.querySelector('.txt').textContent = soundOn ? 'Pausar o som' : 'Ouvir a melodia';
-    });
+    }
+    if (sndBtn) sndBtn.addEventListener('click', function () { setSound(!soundOn); });
+
+    /* ---------- baqueta friccionando a borda: a tigela "canta" ---------- */
+    var sing = [], noiseBuf = null;
+    function singAudio(k) {
+      if (!soundOn || !ac) return null;
+      var t = ac.currentTime + .01, f = HZ[k];
+      if (!noiseBuf) { noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); var nd = noiseBuf.getChannelData(0); for (var i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1; }
+      var out = ac.createGain(), pan = ac.createStereoPanner ? ac.createStereoPanner() : null;
+      out.gain.setValueAtTime(0, t); out.gain.setTargetAtTime(.2, t, .9);           /* cresce devagar enquanto a baqueta gira */
+      if (pan) { pan.pan.value = (k - 3) / 4.5; out.connect(pan); pan.connect(master); } else out.connect(master);
+      var body = ac.createGain(), lfo = ac.createOscillator(), lfoG = ac.createGain();
+      lfo.frequency.value = 1.1; lfoG.gain.value = .18; lfo.connect(lfoG); lfoG.connect(body.gain); body.connect(out);
+      var oscs = [];
+      [[1, 1], [1, .6, 1.3 + Math.random() * .8], [.5, .22], [2.72, .06], [2, .04]].forEach(function (p) {
+        var o = ac.createOscillator(), g = ac.createGain();
+        o.type = 'sine'; o.frequency.value = f * p[0] + (p[2] || 0); g.gain.value = p[1];
+        o.connect(g); g.connect(body); o.start(t); oscs.push(o);
+      });
+      /* atrito suave da camurça na borda, pulsando a cada volta */
+      var ns = ac.createBufferSource(), bp = ac.createBiquadFilter(), ng = ac.createGain(), rub = ac.createOscillator(), rubG = ac.createGain();
+      ns.buffer = noiseBuf; ns.loop = true; bp.type = 'bandpass'; bp.frequency.value = f * 2; bp.Q.value = 6;
+      ng.gain.value = .05; rub.frequency.value = 1.1; rubG.gain.value = .03;
+      rub.connect(rubG); rubG.connect(ng.gain); ns.connect(bp); bp.connect(ng); ng.connect(out);
+      ns.start(t); rub.start(t); lfo.start(t);
+      return { out: out, oscs: oscs.concat([lfo, rub]), ns: ns, ng: ng };
+    }
+    function singStart(k, auto) {
+      if (sing[k] && !sing[k].stop) return;
+      sing[k] = { t: 0, auto: !!auto, a: singAudio(k), fade: 1, lastR: 0, lastG: .4 };
+      if (keys[k]) keys[k].classList.add('on');
+      if (dotsRow[k]) dotsRow[k].classList.add('hit');
+    }
+    function singStop(k) {
+      var s = sing[k]; if (!s || s.stop) return; s.stop = true;
+      if (s.a && ac) {
+        var t = ac.currentTime, held = Math.min(1, s.t / 3);
+        s.a.ng.gain.cancelScheduledValues(t); s.a.ng.gain.setTargetAtTime(0, t, .06);   /* baqueta sai: some o atrito */
+        s.a.out.gain.cancelScheduledValues(t); s.a.out.gain.setValueAtTime(s.a.out.gain.value, t);
+        s.a.out.gain.setTargetAtTime(0, t + .05, 1.4 + held * 1.6);                      /* e a tigela segue ressoando */
+        var end = t + 12; s.a.oscs.forEach(function (o) { o.stop(end); }); s.a.ns.stop(t + .6);
+      }
+      att[k] = Math.max(att[k], env[k]);
+      if (keys[k]) setTimeout(function () { keys[k].classList.remove('on'); }, 900);
+      if (dotsRow[k]) dotsRow[k].classList.remove('hit');
+    }
 
     /* ---------- tocar uma nota ---------- */
     function hit(k, v, quiet) {
@@ -146,8 +193,24 @@
       tone(k, v);
     }
     keys.forEach(function (b) {
-      b.addEventListener('pointerdown', function () { hit(+b.dataset.n, 1); idleUntil = now() + 4000; });
-      b.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hit(+b.dataset.n, 1); idleUntil = now() + 4000; } });
+      var k = +b.dataset.n, tm = 0, held = false;
+      function down() {
+        idleUntil = now() + 1e9; held = false; clearTimeout(tm);
+        tm = setTimeout(function () { held = true; if (!soundOn) setSound(true); singStart(k); }, 230);
+      }
+      function up() {
+        clearTimeout(tm); idleUntil = now() + 3500;
+        if (held) singStop(k); else hit(k, 1);
+        held = false;
+      }
+      function cancel() { clearTimeout(tm); if (held) singStop(k); held = false; idleUntil = now() + 3500; }
+      b.addEventListener('pointerdown', function (e) { if (e.button > 0) return; try { b.setPointerCapture(e.pointerId); } catch (x) {} down(); });
+      b.addEventListener('pointerup', up);
+      b.addEventListener('pointercancel', cancel);
+      b.addEventListener('lostpointercapture', function () { if (held) cancel(); });
+      b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+      b.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); down(); } });
+      b.addEventListener('keyup', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); up(); } });
     });
 
     /* ---------- compositor: frases com motivo, variação e cadência ---------- */
@@ -177,7 +240,8 @@
       play(vary, rh, .85);                                         /* variação */
       if (Math.random() < .5) play(motif, rh, .9);                 /* volta ao motivo */
       root = Math.random() < .6 ? 0 : [3, 4, 5][(Math.random() * 3) | 0];
-      queue.push({ t: t, n: [root, (root + 2) % 7, (root + 4) % 7], v: .9, chord: true });  /* cadência em acorde */
+      if (Math.random() < .35) { queue.push({ t: t, n: [], sing: root, dur: beat * (soundOn ? 7 : 9) }); t += beat * (soundOn ? 7 : 9); }  /* tigela cantando */
+      else queue.push({ t: t, n: [root, (root + 2) % 7, (root + 4) % 7], v: .9, chord: true });  /* cadência em acorde */
       t += beat * (3 + Math.random() * 2);                         /* respiro */
       return t;
     }
@@ -193,7 +257,10 @@
       var tnow = now();
       if (tnow > idleUntil) {
         if (!queue.length && tnow >= nextPhrase) nextPhrase = compose(tnow);
-        while (queue.length && queue[0].t <= tnow) { var e = queue.shift(); e.n.forEach(function (n, j) { hit(n, e.v * (j ? .8 : 1), j > 0); }); }
+        while (queue.length && queue[0].t <= tnow) {
+          var e = queue.shift(); e.n.forEach(function (n, j) { hit(n, e.v * (j ? .8 : 1), j > 0); });
+          if (e.sing != null && !(sing[e.sing] && !sing[e.sing].stop)) { (function (k, d) { singStart(k, true); setTimeout(function () { if (sing[k] && sing[k].auto) singStop(k); }, d); })(e.sing, e.dur); }
+        }
       } else { queue.length = 0; nextPhrase = idleUntil; }
       draw(dt, ts / 1000);
       requestAnimationFrame(frame);
@@ -207,8 +274,19 @@
       /* envelopes */
       var tops = [];
       for (var k = 0; k < 7; k++) {
-        if (att[k] > env[k]) env[k] += (att[k] - env[k]) * Math.min(1, dt * 28); else att[k] = 0;
-        env[k] = Math.max(.08, env[k] * Math.exp(-dt / .62));
+        var sg = sing[k];
+        if (sg && !sg.stop) {
+          sg.t += dt;
+          var tgt = .3 + .68 * (1 - Math.exp(-sg.t / 1.3));
+          env[k] += (tgt - env[k]) * Math.min(1, dt * 2.2);
+          if (sg.t - sg.lastR > .55) { sg.lastR = sg.t; ripples.push({ k: k, x: (k + .5) * W / 7, t: 0, v: .5 + .5 * Math.min(1, sg.t / 2) }); }
+          if (sg.t - sg.lastG > 1.1) { sg.lastG = sg.t; glyphs.push({ k: k, x: (k + .5) * W / 7 + (Math.random() - .5) * W / 14, y: H * .55, vy: 20 + Math.random() * 14, sway: Math.random() * 6.28, t: 0, life: 2.6, ch: '♪♫♩♬'[(Math.random() * 4) | 0], s: 13 + Math.random() * 8 }); }
+          if (Math.random() < dt * 14) sparks.push({ k: k, x: (k + .5) * W / 7 + (Math.random() - .5) * W / 10, y: H, vx: (Math.random() - .5) * 10, vy: 25 + Math.random() * 50, t: 0, life: 1.2 + Math.random(), r: .6 + Math.random() * 1.4 });
+        } else {
+          if (sg && sg.stop) { sg.fade -= dt * 2.5; sg.t += dt; if (sg.fade <= 0) sing[k] = null; }
+          if (att[k] > env[k]) { env[k] += (att[k] - env[k]) * Math.min(1, dt * 28); if (env[k] >= att[k] * .95) att[k] = 0; } else att[k] = 0;
+          env[k] = Math.max(.08, env[k] * Math.exp(-dt / (sg ? 2.2 : .62)));
+        }
         breath[k] += dt * (.7 + k * .05);
         var lv = env[k] + Math.sin(breath[k]) * .025;
         var bh = 14 + lv * span, x0 = k * cw, bx = x0 + cw * .5, y = H - bh;
@@ -230,6 +308,24 @@
         /* brilho no topo */
         cx.fillStyle = 'rgba(255,255,255,' + (light ? .55 : .35) * Math.min(1, lv * 1.4) + ')';
         cx.fillRect(bx - bw / 2 + r * .6, y + 1.5, bw - r * 1.2, 1.5);
+      }
+      /* baquetas girando na borda */
+      for (var m = 0; m < 7; m++) {
+        var sm = sing[m]; if (!sm) continue;
+        var mx0 = (m + .5) * cw, myTop = tops[m][1], bw2 = cw * (W < 720 ? .62 : .5);
+        var th = sm.t * 6.9, rx = bw2 * .5 + 3, ry = rx * .26;
+        var px = mx0 + Math.cos(th) * rx, py = myTop + 2 + Math.sin(th) * ry, al2 = Math.max(0, Math.min(1, sm.fade)) * Math.min(1, sm.t * 4);
+        var ang = -1.05 + Math.cos(th) * .28, Lm = Math.min(58, cw * .7);
+        var hx = px + Math.cos(ang) * Lm, hy = py + Math.sin(ang) * Lm;
+        cx.save(); cx.globalAlpha = al2; cx.lineCap = 'round';
+        cx.strokeStyle = light ? 'rgba(124,92,58,.95)' : 'rgba(214,180,140,.95)'; cx.lineWidth = 4.2;
+        cx.beginPath(); cx.moveTo(px, py); cx.lineTo(hx, hy); cx.stroke();
+        cx.strokeStyle = light ? 'rgba(255,240,220,.6)' : 'rgba(255,236,210,.45)'; cx.lineWidth = 1.2;
+        cx.beginPath(); cx.moveTo(px + Math.cos(ang) * 10 - 1, py + Math.sin(ang) * 10); cx.lineTo(hx - 1, hy); cx.stroke();
+        cx.shadowColor = rgba(cols[m], .9); cx.shadowBlur = 12;
+        cx.fillStyle = light ? '#E8DAC6' : '#EFE3D2';
+        cx.beginPath(); cx.ellipse(px, py, 6.5, 5, ang, 0, 6.283); cx.fill();
+        cx.restore();
       }
       /* onda sonora ligando os topos */
       for (var pass = 0; pass < 2; pass++) {
