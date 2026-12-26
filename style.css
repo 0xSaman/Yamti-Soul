@@ -468,3 +468,14 @@ figure.viv{margin:0}
 .mel-hint{position:absolute;top:20px;left:22px;margin:0;font:300 12px var(--sans);letter-spacing:.05em;color:var(--ivory);opacity:.5;pointer-events:none}
 :root[data-theme=light] .mel-hint{color:#2E2638}
 @media (max-width:720px){.mel-hint{top:14px;left:12px;font-size:10.5px;max-width:52%}}
+
+/* Página A cura pelo som */
+.cura-top{padding-top:170px}
+.nav a[aria-current=page]{opacity:1;color:var(--ivory)}
+.nav a[aria-current=page]::after{transform:scaleX(1)}
+.cura-cta{padding:110px 0 120px;text-align:center}
+.cura-cta h2{font-size:clamp(32px,4vw,48px);margin-bottom:16px}
+.cura-cta p{max-width:560px;margin:0 auto 32px}
+.cura-cta .ctas{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+:root[data-theme=light] .cura-cta{background:#F7F1E8}
+@media (max-width:720px){.cura-top{padding-top:130px}}
