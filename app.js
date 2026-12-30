@@ -1,3 +1,13 @@
+/* Este arquivo pode rodar de novo a cada troca de página (nav.js); cada execução
+   desliga sozinha os laços e ouvintes da página anterior. */
+(function () {
+var GEN = window.__yamtiGen = (window.__yamtiGen || 0) + 1;
+function alive() { return GEN === window.__yamtiGen; }
+var requestAnimationFrame = function (cb) { return window.requestAnimationFrame(function (t) { if (alive()) cb(t); }); };
+var setInterval = function (cb, ms) { var id = window.setInterval(function () { if (!alive()) { window.clearInterval(id); return; } cb(); }, ms); return id; };
+var setTimeout = function (cb, ms) { return window.setTimeout(function () { if (alive()) cb(); }, ms); };
+var addEventListener = function (t, f, o) { window.addEventListener(t, function g(e) { if (!alive()) { window.removeEventListener(t, g, o); return; } f(e); }, o); };
+function docOn(t, f, o) { document.addEventListener(t, function g(e) { if (!alive()) { document.removeEventListener(t, g, o); return; } f(e); }, o); }
 /* Yamti Soul — versão Arco-íris: movimento, luz e cimática */
 (function () {
   var root = document.documentElement;
@@ -25,7 +35,7 @@
   function whenVisible(el, start, stop) {
     if (!('IntersectionObserver' in window)) { start(); return; }
     new IntersectionObserver(function (es) { es[0].isIntersecting ? start() : stop(); }).observe(el);
-    document.addEventListener('visibilitychange', function () { document.hidden ? stop() : (isOnScreen(el) && start()); });
+    docOn('visibilitychange', function () { document.hidden ? stop() : (isOnScreen(el) && start()); });
   }
   function isOnScreen(el) { var r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; }
 
@@ -130,12 +140,13 @@
     }
     function setSound(on) {
       if (!ac && !initAudio()) return;
-      soundOn = on; if (soundOn && ac.state === 'suspended') ac.resume(); beat = soundOn ? 820 : 340; queue.length = 0; nextPhrase = now() + 200;
+      soundOn = on; if (soundOn && ac.state === 'suspended') ac.resume(); if (soundOn) document.dispatchEvent(new CustomEvent('yamti:tigelas')); beat = soundOn ? 820 : 340; queue.length = 0; nextPhrase = now() + 200;
       if (!soundOn) for (var z = 0; z < 7; z++) if (sing[z]) singStop(z);
       sndBtn.setAttribute('aria-pressed', soundOn); sndBtn.querySelector('.txt').textContent = soundOn ? 'Pausar o som' : 'Ouvir a melodia';
     }
     if (sndBtn) sndBtn.addEventListener('click', function () { setSound(!soundOn); });
-    document.addEventListener('yamti:musica', function () { if (soundOn) setSound(false); });   /* música tocando: tigelas silenciam */
+    docOn('yamti:musica', function () { if (soundOn) setSound(false); });   /* música tocando: tigelas silenciam */
+    docOn('yamti:leave', function () { if (soundOn) setSound(false); });
 
     /* ---------- baqueta friccionando a borda: a tigela "canta" ---------- */
     var sing = [], noiseBuf = null;
@@ -374,7 +385,7 @@
     function stop() { running = false; }
     function still() { for (var k = 0; k < 7; k++) env[k] = .25 + .35 * Math.abs(Math.sin(k * 1.7)); draw(0, 0); }
     if (window.IntersectionObserver) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; visible ? start() : stop(); }).observe(box);
-    document.addEventListener('visibilitychange', function () { document.hidden ? stop() : start(); });
+    docOn('visibilitychange', function () { document.hidden ? stop() : start(); });
     reduce2.addEventListener && reduce2.addEventListener('change', function () { reduce2.matches ? (stop(), still()) : start(); });
     if (reduce2.matches) still(); else start();
   })();
@@ -509,78 +520,31 @@ document.querySelectorAll('a[href="#topo"]').forEach(function (a) {
   });
 });
 
-/* Player de música: faixas do YouTube tocando no próprio site */
+/* Player da seção Música: usa o mesmo áudio da música de fundo */
 (function () {
-  var wrap = document.querySelector('.yt-player'), screen = document.querySelector('.yt-screen');
-  if (!wrap || !screen) return;
+  var A = window.YamtiAudio, wrap = document.querySelector('.yt-player'), screen = document.querySelector('.yt-screen');
+  if (!A || !wrap) return;
   var items = [].slice.call(wrap.querySelectorAll('.yt-list button'));
-  var tracks = items.map(function (b) { return { id: b.dataset.id, title: b.querySelector('.t').textContent, dur: b.querySelector('.d').textContent }; });
   var titleEl = wrap.querySelector('.yt-title'), curEl = wrap.querySelector('.yt-cur'), durEl = wrap.querySelector('.yt-dur');
-  var seek = wrap.querySelector('.yt-seek'), playBtn = wrap.querySelector('.yt-play');
-  var player = null, ready = false, idx = 0, pendingPlay = false, seeking = false, timer = 0;
-
+  var seek = wrap.querySelector('.yt-seek'), playBtn = wrap.querySelector('.yt-play'), seeking = false;
   function fmt(s) { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
-  function mark() {
-    items.forEach(function (b, i) { b.parentNode.classList.toggle('cur', i === idx); b.setAttribute('aria-current', i === idx ? 'true' : 'false'); });
-    titleEl.textContent = tracks[idx].title; durEl.textContent = tracks[idx].dur;
-    curEl.textContent = '0:00'; seek.value = 0; seek.style.setProperty('--pos', '0%');
-  }
-  function setPlaying(on) {
-    wrap.classList.toggle('playing', on);
+  var off = A.on(function () {
+    if (!document.contains(wrap)) { off && off(); return; }
+    var i = A.index, au = A.audio, on = A.playing;
+    wrap.classList.toggle('playing', on); wrap.classList.add('started');
+    if (screen) screen.classList.toggle('started', on);
     playBtn.setAttribute('aria-label', on ? 'Pausar' : 'Tocar');
-    clearInterval(timer);
-    if (on) timer = setInterval(tick, 250);
-  }
-  function tick() {
-    if (!ready || seeking) return;
-    var d = player.getDuration() || 0, t = player.getCurrentTime() || 0;
-    if (d) { durEl.textContent = fmt(d); seek.value = Math.round(t / d * 1000); seek.style.setProperty('--pos', (t / d * 100) + '%'); }
-    curEl.textContent = fmt(t);
-  }
-  function loadApi(cb) {
-    if (window.YT && window.YT.Player) return cb();
-    var prev = window.onYouTubeIframeAPIReady;
-    window.onYouTubeIframeAPIReady = function () { if (prev) prev(); cb(); };
-    var s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(s);
-  }
-  function create() {
-    player = new YT.Player('ytPlayer', {
-      host: 'https://www.youtube-nocookie.com', videoId: tracks[idx].id,
-      playerVars: { controls: 0, rel: 0, playsinline: 1, modestbranding: 1, iv_load_policy: 3, disablekb: 1, fs: 0 },
-      events: {
-        onReady: function () { ready = true; if (pendingPlay) player.playVideo(); },
-        onStateChange: function (e) {
-          if (e.data === 1) { setPlaying(true); screen.classList.add('live'); document.dispatchEvent(new CustomEvent('yamti:musica')); }
-          else if (e.data === 2) setPlaying(false);
-          else if (e.data === 0) { setPlaying(false); go(idx + 1 < tracks.length ? idx + 1 : 0, idx + 1 < tracks.length); }
-        }
-      }
-    });
-  }
-  function start() {
-    wrap.classList.add('started'); screen.classList.add('started');
-    if (player) return;
-    pendingPlay = true; loadApi(create);
-  }
-  function go(i, autoplay) {
-    idx = (i + tracks.length) % tracks.length; mark();
-    if (ready) { autoplay === false ? player.cueVideoById(tracks[idx].id) : player.loadVideoById(tracks[idx].id); }
-    else if (autoplay !== false) start();
-  }
-  function toggle() {
-    if (!player) return start();
-    if (!ready) return;
-    player.getPlayerState() === 1 ? player.pauseVideo() : player.playVideo();
-  }
-  playBtn.addEventListener('click', toggle);
-  screen.querySelector('.yt-big').addEventListener('click', start);
-  wrap.querySelector('.yt-prev').addEventListener('click', function () {
-    if (ready && player.getCurrentTime() > 4) { player.seekTo(0, true); return; }
-    go(idx - 1);
+    items.forEach(function (b, k) { b.parentNode.classList.toggle('cur', k === i); b.setAttribute('aria-current', k === i ? 'true' : 'false'); });
+    titleEl.textContent = A.tracks[i].title;
+    if (au.duration) durEl.textContent = fmt(au.duration); else durEl.textContent = items[i].querySelector('.d').textContent;
+    if (!seeking) { var f = au.duration ? au.currentTime / au.duration : 0; seek.value = Math.round(f * 1000); seek.style.setProperty('--pos', f * 100 + '%'); curEl.textContent = fmt(au.currentTime); }
   });
-  wrap.querySelector('.yt-next').addEventListener('click', function () { go(idx + 1); });
-  items.forEach(function (b, i) { b.addEventListener('click', function () { if (i === idx && player) toggle(); else { wrap.classList.add('started'); screen.classList.add('started'); go(i); } }); });
-  seek.addEventListener('input', function () { seeking = true; seek.style.setProperty('--pos', seek.value / 10 + '%'); if (ready) curEl.textContent = fmt(seek.value / 1000 * player.getDuration()); });
-  seek.addEventListener('change', function () { if (ready) player.seekTo(seek.value / 1000 * player.getDuration(), true); seeking = false; });
-  mark();
+  playBtn.addEventListener('click', function () { A.toggle(); });
+  if (screen) screen.querySelector('.yt-big').addEventListener('click', function () { A.play(); });
+  wrap.querySelector('.yt-prev').addEventListener('click', function () { A.prev(); });
+  wrap.querySelector('.yt-next').addEventListener('click', function () { A.next(); });
+  items.forEach(function (b, k) { b.addEventListener('click', function () { k === A.index ? A.toggle() : A.play(k); }); });
+  seek.addEventListener('input', function () { seeking = true; seek.style.setProperty('--pos', seek.value / 10 + '%'); curEl.textContent = fmt(seek.value / 1000 * (A.audio.duration || 0)); });
+  seek.addEventListener('change', function () { A.seek(seek.value / 1000); seeking = false; });
+})();
 })();

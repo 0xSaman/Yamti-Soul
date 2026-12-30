@@ -513,6 +513,8 @@ figure.viv{margin:0}
 .yt-big:hover{transform:scale(1.08);background:rgba(20,17,29,.6)}
 .yt-big:focus-visible{outline:2px solid #fff;outline-offset:4px}
 .yt-screen.started .yt-big{opacity:0;pointer-events:none}
+.yt-screen.started img{animation:coverbreath 6s ease-in-out infinite}
+@keyframes coverbreath{50%{transform:scale(1.025)}}
 @keyframes ytpulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.35)}100%{box-shadow:0 0 0 26px rgba(255,255,255,0)}}
 .yt-player{max-width:540px;padding:22px 22px 10px;border-radius:22px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(10px)}
 .yt-now{display:flex;align-items:center;gap:18px}
@@ -553,3 +555,36 @@ figure.viv{margin:0}
 .spotify-link{margin-top:16px}
 @media (max-width:720px){.yt-player{padding:18px 14px 8px}.yt-title{font-size:21px}.yt-now{gap:12px}}
 @media (prefers-reduced-motion:reduce){.yt-big{animation:none}}
+
+/* ===== Botão flutuante da música de fundo ===== */
+.music-dock{position:fixed;right:18px;bottom:18px;z-index:60;opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.music-dock.show{opacity:1;transform:none;pointer-events:auto}
+.md-btn{all:unset;cursor:pointer;display:flex;align-items:center;gap:11px;padding:8px 16px 8px 8px;border-radius:999px;background:rgba(27,23,39,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14);box-shadow:0 14px 36px -14px rgba(0,0,0,.6);color:#F4EFE6;transition:border-color .4s,background .4s}
+.md-btn:hover{border-color:rgba(255,255,255,.32)}
+.md-btn:focus-visible{outline:2px solid #C7A6DE;outline-offset:3px}
+.md-ico{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(from 0deg,#E3A3AA,#EDB590,#E6CD85,#9ACDAF,#93BEDB,#A3A7DA,#C7A6DE,#E3A3AA);color:#1B1727;flex:none}
+.md-ico svg{width:15px;height:15px;fill:currentColor}
+.md-ico .i-play{margin-left:2px}
+.md-ico .i-pause,.music-dock.playing .md-ico .i-play{display:none}
+.music-dock.playing .md-ico .i-pause{display:block}
+.music-dock.playing .md-ico{animation:mdspin 9s linear infinite}
+.music-dock.playing .md-ico svg{animation:mdspin 9s linear infinite reverse}
+@keyframes mdspin{to{transform:rotate(360deg)}}
+.md-eq{display:flex;align-items:flex-end;gap:2px;height:14px;width:16px}
+.md-eq i{flex:1;height:25%;border-radius:1px;background:#E6CD85;opacity:.8}
+.music-dock.playing .md-eq i{animation:eqb .8s ease-in-out infinite alternate}
+.music-dock.playing .md-eq i:nth-child(2){animation-duration:.55s;animation-delay:-.2s}
+.music-dock.playing .md-eq i:nth-child(3){animation-duration:.95s;animation-delay:-.45s}
+.music-dock.playing .md-eq i:nth-child(4){animation-duration:.7s;animation-delay:-.3s}
+.md-txt{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.md-txt small{font:400 9.5px var(--caps);letter-spacing:.2em;text-transform:uppercase;color:#C8C0D2;opacity:.8}
+.md-txt strong{font:400 17px var(--serif);max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.music-dock.waiting .md-btn{animation:mdcall 2.4s ease-out infinite}
+@keyframes mdcall{0%{box-shadow:0 0 0 0 rgba(199,166,222,.5),0 14px 36px -14px rgba(0,0,0,.6)}100%{box-shadow:0 0 0 16px rgba(199,166,222,0),0 14px 36px -14px rgba(0,0,0,.6)}}
+:root[data-theme=light] .md-btn{background:rgba(255,252,246,.86);border-color:rgba(176,138,74,.3);color:#2E2638;box-shadow:0 14px 34px -16px rgba(80,60,30,.4)}
+:root[data-theme=light] .md-txt small{color:#7A6F86}
+:root[data-theme=light] .md-eq i{background:#B08A4A}
+@media (max-width:720px){.music-dock{right:12px;bottom:12px}.md-btn{padding:6px 12px 6px 6px;gap:9px}.md-ico{width:32px;height:32px}.md-txt strong{font-size:15px;max-width:120px}}
+@media (prefers-reduced-motion:reduce){.music-dock.playing .md-ico,.music-dock.playing .md-ico svg,.music-dock.waiting .md-btn,.yt-screen.started img{animation:none}}
+/* troca de páginas suave */
+html.page-leaving body>*:not(.music-dock){opacity:.35;transition:opacity .25s ease}
