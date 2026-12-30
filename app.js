@@ -135,6 +135,7 @@
       sndBtn.setAttribute('aria-pressed', soundOn); sndBtn.querySelector('.txt').textContent = soundOn ? 'Pausar o som' : 'Ouvir a melodia';
     }
     if (sndBtn) sndBtn.addEventListener('click', function () { setSound(!soundOn); });
+    document.addEventListener('yamti:musica', function () { if (soundOn) setSound(false); });   /* música tocando: tigelas silenciam */
 
     /* ---------- baqueta friccionando a borda: a tigela "canta" ---------- */
     var sing = [], noiseBuf = null;
@@ -507,3 +508,79 @@ document.querySelectorAll('a[href="#topo"]').forEach(function (a) {
     if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   });
 });
+
+/* Player de música: faixas do YouTube tocando no próprio site */
+(function () {
+  var wrap = document.querySelector('.yt-player'), screen = document.querySelector('.yt-screen');
+  if (!wrap || !screen) return;
+  var items = [].slice.call(wrap.querySelectorAll('.yt-list button'));
+  var tracks = items.map(function (b) { return { id: b.dataset.id, title: b.querySelector('.t').textContent, dur: b.querySelector('.d').textContent }; });
+  var titleEl = wrap.querySelector('.yt-title'), curEl = wrap.querySelector('.yt-cur'), durEl = wrap.querySelector('.yt-dur');
+  var seek = wrap.querySelector('.yt-seek'), playBtn = wrap.querySelector('.yt-play');
+  var player = null, ready = false, idx = 0, pendingPlay = false, seeking = false, timer = 0;
+
+  function fmt(s) { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
+  function mark() {
+    items.forEach(function (b, i) { b.parentNode.classList.toggle('cur', i === idx); b.setAttribute('aria-current', i === idx ? 'true' : 'false'); });
+    titleEl.textContent = tracks[idx].title; durEl.textContent = tracks[idx].dur;
+    curEl.textContent = '0:00'; seek.value = 0; seek.style.setProperty('--pos', '0%');
+  }
+  function setPlaying(on) {
+    wrap.classList.toggle('playing', on);
+    playBtn.setAttribute('aria-label', on ? 'Pausar' : 'Tocar');
+    clearInterval(timer);
+    if (on) timer = setInterval(tick, 250);
+  }
+  function tick() {
+    if (!ready || seeking) return;
+    var d = player.getDuration() || 0, t = player.getCurrentTime() || 0;
+    if (d) { durEl.textContent = fmt(d); seek.value = Math.round(t / d * 1000); seek.style.setProperty('--pos', (t / d * 100) + '%'); }
+    curEl.textContent = fmt(t);
+  }
+  function loadApi(cb) {
+    if (window.YT && window.YT.Player) return cb();
+    var prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = function () { if (prev) prev(); cb(); };
+    var s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(s);
+  }
+  function create() {
+    player = new YT.Player('ytPlayer', {
+      host: 'https://www.youtube-nocookie.com', videoId: tracks[idx].id,
+      playerVars: { controls: 0, rel: 0, playsinline: 1, modestbranding: 1, iv_load_policy: 3, disablekb: 1, fs: 0 },
+      events: {
+        onReady: function () { ready = true; if (pendingPlay) player.playVideo(); },
+        onStateChange: function (e) {
+          if (e.data === 1) { setPlaying(true); screen.classList.add('live'); document.dispatchEvent(new CustomEvent('yamti:musica')); }
+          else if (e.data === 2) setPlaying(false);
+          else if (e.data === 0) { setPlaying(false); go(idx + 1 < tracks.length ? idx + 1 : 0, idx + 1 < tracks.length); }
+        }
+      }
+    });
+  }
+  function start() {
+    wrap.classList.add('started'); screen.classList.add('started');
+    if (player) return;
+    pendingPlay = true; loadApi(create);
+  }
+  function go(i, autoplay) {
+    idx = (i + tracks.length) % tracks.length; mark();
+    if (ready) { autoplay === false ? player.cueVideoById(tracks[idx].id) : player.loadVideoById(tracks[idx].id); }
+    else if (autoplay !== false) start();
+  }
+  function toggle() {
+    if (!player) return start();
+    if (!ready) return;
+    player.getPlayerState() === 1 ? player.pauseVideo() : player.playVideo();
+  }
+  playBtn.addEventListener('click', toggle);
+  screen.querySelector('.yt-big').addEventListener('click', start);
+  wrap.querySelector('.yt-prev').addEventListener('click', function () {
+    if (ready && player.getCurrentTime() > 4) { player.seekTo(0, true); return; }
+    go(idx - 1);
+  });
+  wrap.querySelector('.yt-next').addEventListener('click', function () { go(idx + 1); });
+  items.forEach(function (b, i) { b.addEventListener('click', function () { if (i === idx && player) toggle(); else { wrap.classList.add('started'); screen.classList.add('started'); go(i); } }); });
+  seek.addEventListener('input', function () { seeking = true; seek.style.setProperty('--pos', seek.value / 10 + '%'); if (ready) curEl.textContent = fmt(seek.value / 1000 * player.getDuration()); });
+  seek.addEventListener('change', function () { if (ready) player.seekTo(seek.value / 1000 * player.getDuration(), true); seeking = false; });
+  mark();
+})();
